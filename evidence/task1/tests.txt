@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: six seed records: four awaiting, two collected; independent copies
+ok 1 - six seed records: four awaiting, two collected; independent copies
+  ---
+  duration_ms: 1.400092
+  ...
+# Subtest: zone and case-insensitive label or ID search
+ok 2 - zone and case-insensitive label or ID search
+  ---
+  duration_ms: 0.212459
+  ...
+# Subtest: register new awaiting parcel with unique id
+ok 3 - register new awaiting parcel with unique id
+  ---
+  duration_ms: 0.28598
+  ...
+# Subtest: reject full zone or invalid label
+ok 4 - reject full zone or invalid label
+  ---
+  duration_ms: 0.404017
+  ...
+# Subtest: collection and undo update counts
+ok 5 - collection and undo update counts
+  ---
+  duration_ms: 0.247782
+  ...
+# Subtest: undo fails when a freed zone has since filled
+ok 6 - undo fails when a freed zone has since filled
+  ---
+  duration_ms: 0.165369
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61.151792
