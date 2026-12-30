@@ -1,0 +1,33 @@
+name: ci-cd
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 20
+      - name: Check required files
+        run: |
+          for f in index.html styles.css app.js parcels.js health.json version.json; do
+            test -s "site/$f"
+          done
+      - name: Check JavaScript and JSON syntax
+        run: |
+          node --check site/app.js
+          node --check site/parcels.js
+          for f in site/*.json; do
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$f"
+          done
+      - name: Run tests
+        run: node --test tests/parcels.test.js
