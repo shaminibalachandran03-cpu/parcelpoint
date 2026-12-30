@@ -77,6 +77,7 @@ resource "azurerm_linux_virtual_machine" "main" {
   admin_username                  = "azureadmin"
   disable_password_authentication = true
   network_interface_ids           = [azurerm_network_interface.main.id]
+  custom_data                     = base64encode(file("${path.module}/../scripts/bootstrap.sh"))
   tags                            = local.tags
 
   admin_ssh_key {
