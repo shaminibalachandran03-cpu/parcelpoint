@@ -1,0 +1,2 @@
+public_ip = "20.204.147.72"
+vm_name = "vm-parcelpoint-t22-lab"
