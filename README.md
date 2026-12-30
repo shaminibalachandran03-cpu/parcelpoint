@@ -21,3 +21,30 @@ Reset demo if there is existing browser data. Dashboard: six records, four await
 
 ## GitHub Actions workflow inputs
 Only site/ is deployable. Tests and README remain in the repository. Stamp release version and unique build/commit ID in the staged version.json, ZIP with index.html at root, compute SHA-256 and publish Actions artifact. Preserve exact ZIP for deployment and rollback. Students author Terraform, AzureRM remote backend, CI/CD workflow, deployment and Grafana monitoring. The v2 occupancy dashboard and collection filter are deliberately absent; see the assignment for the change request.
+
+## Run locally
+    python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+    node --test tests/parcels.test.js
+
+## Pipeline
+Pull requests and pushes to main run validation (files, syntax, tests, Terraform checks).
+The package job builds a versioned ZIP with a SHA-256 checksum.
+
+## Infrastructure
+Terraform code is in infra/. The VM was first created from the cloud PC with local state.
+Pending: remote state, VM managed identity and pipeline deployment.
+
+## Monitoring
+    bash scripts/setup-monitoring.sh <VM-IP>
+    ssh -i <key> -N -L 3001:127.0.0.1:3000 azureadmin@<VM-IP>
+Grafana dashboard: monitoring/dashboard.json. Alert rules: monitoring/alerts.yml.
+
+## Recovery
+scripts/deploy.sh restores the previous release if verification fails (not yet tested on the VM).
+
+## Failed-test demonstration
+Pull request #8 shows a failing test blocking packaging and merge.
+
+## Cleanup
+    az vm deallocate -g <resource-group> -n <vm-name>
+After the trainer's review, destroy resources with Terraform.
