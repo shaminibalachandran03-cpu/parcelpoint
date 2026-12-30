@@ -1,4 +1,4 @@
-output "vm_name" {
+clcoutput "vm_name" {
   value = azurerm_linux_virtual_machine.main.name
 }
 

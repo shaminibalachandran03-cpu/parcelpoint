@@ -85,9 +85,12 @@ resource "azurerm_linux_virtual_machine" "main" {
     public_key = var.ssh_public_key
   }
 
-  identity {
-    type         = "UserAssigned"
-    identity_ids = [var.vm_identity_id]
+  dynamic "identity" {
+    for_each = var.vm_identity_id == "" ? [] : [var.vm_identity_id]
+    content {
+      type         = "UserAssigned"
+      identity_ids = [identity.value]
+    }
   }
 
   os_disk {

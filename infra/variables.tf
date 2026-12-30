@@ -26,6 +26,7 @@ variable "environment" {
 variable "vm_identity_id" {
   description = "Resource ID of the supplied VM managed identity"
   type        = string
+  default     = ""
 }
 
 variable "ssh_public_key" {
