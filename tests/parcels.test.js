@@ -7,5 +7,3 @@ test("register new awaiting parcel with unique id",()=>{let p=initialParcels(),n
 test("reject full zone or invalid label",()=>{let p=registerParcel(registerParcel(initialParcels(),sample),sample);assert.throws(()=>registerParcel(p,sample),/full/);assert.throws(()=>registerParcel(initialParcels(),{...sample,label:" "}),/valid/);});
 test("collection and undo update counts",()=>{let p=toggleCollection(initialParcels(),"P101");assert.deepEqual(summarize(p),{total:6,awaiting:3,collected:3});assert.deepEqual(summarize(toggleCollection(p,"P101")),{total:6,awaiting:4,collected:2});});
 test("undo fails when a freed zone has since filled",()=>{let p=toggleCollection(initialParcels(),"P101");for(let i=0;i<3;i++)p=registerParcel(p,sample);assert.throws(()=>toggleCollection(p,"P101"),/full/);});
-
-test("deliberate failure for the CI demonstration",()=>{assert.equal(1,2);});
