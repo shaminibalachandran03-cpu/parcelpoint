@@ -3,7 +3,5 @@
 tfplan
 *.tfplan
 *.tfvars
-!team.auto.tfvars.example
-.env
+!*.tfvars.example
 *.pem
-*.key

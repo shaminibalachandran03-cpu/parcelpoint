@@ -68,3 +68,58 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 90
+
+  terraform:
+    needs: [validate, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: lab
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-t22
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      TF_VAR_resource_group_name: ${{ vars.RESOURCE_GROUP }}
+      TF_VAR_location: ${{ vars.LOCATION }}
+      TF_VAR_vm_size: ${{ vars.VM_SIZE }}
+      TF_VAR_team: ${{ vars.TEAM }}
+      TF_VAR_vm_identity_id: ${{ vars.VM_IDENTITY_ID }}
+      TF_VAR_ssh_public_key: ${{ vars.SSH_PUBLIC_KEY }}
+      TF_VAR_allowed_ssh_cidrs: ${{ vars.ALLOWED_SSH_CIDRS }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: Init
+        run: >
+          terraform init
+          -backend-config="resource_group_name=${{ vars.STATE_RG }}"
+          -backend-config="storage_account_name=${{ vars.STATE_ACCOUNT }}"
+          -backend-config="container_name=${{ vars.STATE_CONTAINER }}"
+          -backend-config="key=${{ vars.STATE_KEY }}"
+      - run: terraform validate
+      - run: terraform plan -lock-timeout=5m -out=tfplan > /dev/null
+      - name: Summarise and block deletes
+        run: |
+          terraform show -json tfplan > plan.json
+          jq -r '.resource_changes[]? | "\(.change.actions|join(",")) \(.address)"' plan.json | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '[.resource_changes[]? | select(.change.actions|index("delete"))] | length == 0' plan.json
+      - run: terraform apply -lock-timeout=5m tfplan
+      - run: terraform output
