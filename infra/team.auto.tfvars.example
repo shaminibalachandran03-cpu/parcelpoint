@@ -1,0 +1,7 @@
+resource_group_name = "rg-from-trainer"
+location            = "region-from-trainer"
+vm_size             = "size-from-trainer"
+team                = "t01"
+vm_identity_id      = "identity-resource-id-from-trainer"
+ssh_public_key      = "ssh-rsa AAAA-replace-me"
+allowed_ssh_cidrs   = ["203.0.113.10/32"]

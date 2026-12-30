@@ -31,6 +31,14 @@ jobs:
           done
       - name: Run tests
         run: node --test tests/parcels.test.js
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+      - name: Terraform checks
+        run: |
+          terraform -chdir=infra fmt -check -recursive
+          terraform -chdir=infra init -backend=false
+          terraform -chdir=infra validate
 
   package:
     needs: validate
