@@ -7,3 +7,9 @@ test("register new awaiting parcel with unique id",()=>{let p=initialParcels(),n
 test("reject full zone or invalid label",()=>{let p=registerParcel(registerParcel(initialParcels(),sample),sample);assert.throws(()=>registerParcel(p,sample),/full/);assert.throws(()=>registerParcel(initialParcels(),{...sample,label:" "}),/valid/);});
 test("collection and undo update counts",()=>{let p=toggleCollection(initialParcels(),"P101");assert.deepEqual(summarize(p),{total:6,awaiting:3,collected:3});assert.deepEqual(summarize(toggleCollection(p,"P101")),{total:6,awaiting:4,collected:2});});
 test("undo fails when a freed zone has since filled",()=>{let p=toggleCollection(initialParcels(),"P101");for(let i=0;i<3;i++)p=registerParcel(p,sample);assert.throws(()=>toggleCollection(p,"P101"),/full/);});
+
+const {occupancy}=require("../site/parcels.js");
+const levels=p=>occupancy(p).map(z=>[z.occupied,z.available,z.level]);
+test("occupancy boundaries: normal, 75 percent warning, full",()=>{let p=initialParcels();assert.deepEqual(levels(p),[[2,2,"Normal"],[1,2,"Normal"],[1,2,"Normal"]]);p=registerParcel(p,sample);assert.equal(occupancy(p)[0].level,"Warning");p=registerParcel(p,sample);assert.equal(occupancy(p)[0].level,"Full");});
+test("awaiting-only filter combines with zone and search",()=>{const p=initialParcels();assert.deepEqual(filterParcels(p,"Zone B","Document",true).map(x=>x.id),["P103"]);assert.deepEqual(filterParcels(p,"Zone B","Document",false).map(x=>x.id),["P103","P104"]);});
+test("occupancy follows register, collect and undo",()=>{let p=registerParcel(initialParcels(),sample);assert.equal(occupancy(p)[0].occupied,3);p=toggleCollection(p,"P107");assert.equal(occupancy(p)[0].occupied,2);p=toggleCollection(p,"P107");assert.equal(occupancy(p)[0].occupied,3);});

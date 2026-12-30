@@ -10,9 +10,10 @@ const seed=[
 {id:"P106",label:"Stationery box",zone:"Zone C",type:"Box",status:"Awaiting"}];
 function initialParcels(){return seed.map(p=>({...p}));}
 function summarize(parcels){const awaiting=parcels.filter(p=>p.status==="Awaiting").length;return {total:parcels.length,awaiting,collected:parcels.length-awaiting};}
-function filterParcels(parcels,zone,query){const q=query.trim().toLowerCase();return parcels.filter(p=>(!zone||p.zone===zone)&&[p.label,p.id].some(v=>v.toLowerCase().includes(q)));}
+function filterParcels(parcels,zone,query,awaitingOnly=false){const q=query.trim().toLowerCase();return parcels.filter(p=>(!awaitingOnly||p.status==="Awaiting")&&(!zone||p.zone===zone)&&[p.label,p.id].some(v=>v.toLowerCase().includes(q)));}
 function hasSpace(parcels,zone){return Object.hasOwn(capacities,zone)&&parcels.filter(p=>p.zone===zone&&p.status==="Awaiting").length<capacities[zone];}
+function occupancy(parcels){return Object.entries(capacities).map(([zone,capacity])=>{const occupied=parcels.filter(p=>p.zone===zone&&p.status==="Awaiting").length;const percent=occupied/capacity*100;const level=percent>=100?"Full":percent>=75?"Warning":"Normal";return {zone,capacity,occupied,available:capacity-occupied,percent,level};});}
 function registerParcel(parcels,input){const label=input.label.trim();if(!label||label.length>80||!Object.hasOwn(capacities,input.zone)||!types.includes(input.type))throw Error("Enter valid parcel details.");if(!hasSpace(parcels,input.zone))throw Error(input.zone+" is full. Select another zone.");const max=parcels.reduce((n,p)=>Math.max(n,Number(p.id.slice(1))||0),100);return [...parcels,{id:"P"+(max+1),label,zone:input.zone,type:input.type,status:"Awaiting"}];}
 function toggleCollection(parcels,id){const parcel=parcels.find(p=>p.id===id);if(!parcel)return [...parcels];if(parcel.status==="Collected"&&!hasSpace(parcels,parcel.zone))throw Error(parcel.zone+" is full; cannot undo collection.");return parcels.map(p=>p.id===id?{...p,status:p.status==="Awaiting"?"Collected":"Awaiting"}:p);}
-const api={capacities,initialParcels,summarize,filterParcels,hasSpace,registerParcel,toggleCollection};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ParcelPoint=api;
+const api={capacities,initialParcels,summarize,filterParcels,hasSpace,occupancy,registerParcel,toggleCollection};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ParcelPoint=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
